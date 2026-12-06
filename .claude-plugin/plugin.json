@@ -1,6 +1,6 @@
 {
   "name": "fluo-footprint",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Estimates the energy, carbon and water footprint of Claude Code sessions, always as sourced ranges.",
   "author": {
     "name": "Fluo Technologies"

@@ -9,7 +9,7 @@ A Claude Code mod that estimates the energy, carbon and water footprint of your 
 
 Built by [Fluo Technologies](https://fluo.tech), a London B Corp. Free to use under the [Fluo Footprint Licence](LICENSE); see [NOTICE](NOTICE) for the parts under other licences.
 
-> **Status: 0.8.0.** Measures real token usage per model request, estimates energy, carbon and water with switchable methods, predicts each task's footprint when you submit it (learning from your own turns), reports and exports by month, and charts the history in the pane. Read [Methodology](#methodology) before quoting any figure.
+> **Status: 0.8.1.** Measures real token usage per model request, estimates energy, carbon and water with switchable methods, predicts each task's footprint when you submit it (learning from your own turns), reports and exports by month, and charts the history in the pane. Read [Methodology](#methodology) before quoting any figure.
 
 ## What it does
 
@@ -43,11 +43,11 @@ Built by [Fluo Technologies](https://fluo.tech), a London B Corp. Free to use un
 
 Tested on Claude Code 2.1.337. Mods need 2.1.287 or later.
 
-Install it from this repository's marketplace:
+Install it from Fluo's plugin marketplace:
 
 ```sh
-claude plugin marketplace add fluo-technologies/fluo-footprint
-claude plugin install fluo-footprint@fluo-public
+claude plugin marketplace add fluo-technologies/fluo-claude-plugins
+claude plugin install fluo-footprint@fluo-claude-plugins
 ```
 
 Or try it from a clone:

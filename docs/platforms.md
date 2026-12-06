@@ -17,7 +17,7 @@ In the desktop app or VS Code, set `CLAUDE_CODE_PLUGIN_DIRS=/absolute/path/to/fl
 
 | Platform | Install | What the pane draws |
 | --- | --- | --- |
-| Terminal (Claude Code CLI) | `claude plugin marketplace add fluo-technologies/fluo-footprint` then `claude plugin install fluo-footprint@fluo-public` | Text; a `Raster` sparkline and block-character charts. The pane opens by itself at 144 columns or more; otherwise type `/footprint`. |
+| Terminal (Claude Code CLI) | `claude plugin marketplace add fluo-technologies/fluo-claude-plugins` then `claude plugin install fluo-footprint@fluo-claude-plugins` | Text; a `Raster` sparkline and block-character charts. The pane opens by itself at 144 columns or more; otherwise type `/footprint`. |
 | Desktop app | Install from a terminal as above: the app reads the same Claude Code settings. Start a new session, then type `/footprint`. | SVG charts and logos. |
 | VS Code extension | Install from a terminal as above, then start a new session and type `/footprint`. | SVG charts and logos. |
 | JetBrains IDEs | Claude Code runs in the IDE's terminal: install as for the terminal. | As in the terminal. |
@@ -40,8 +40,8 @@ In chat the skill has no figures of its own. Paste your numbers, or upload a CSV
 ### Uninstall
 
 ```sh
-claude plugin uninstall fluo-footprint@fluo-public
-claude plugin marketplace remove fluo-public
+claude plugin uninstall fluo-footprint@fluo-claude-plugins
+claude plugin marketplace remove fluo-claude-plugins
 ```
 
-Uninstalling deletes your footprint history with the plugin's data folder (`~/.claude/plugins/data/`). To keep it, run `claude plugin uninstall --keep-data fluo-footprint@fluo-public` instead. The CSVs `/footprint export` writes are in that folder too: copy them out first.
+Uninstalling deletes your footprint history with the plugin's data folder (`~/.claude/plugins/data/`). To keep it, run `claude plugin uninstall --keep-data fluo-footprint@fluo-claude-plugins` instead. The CSVs `/footprint export` writes are in that folder too: copy them out first.

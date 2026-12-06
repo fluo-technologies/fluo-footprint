@@ -1,8 +1,0 @@
-{
-  "name": "fluo-public",
-  "owner": { "name": "Fluo Technologies" },
-  "description": "Fluo Technologies' public Claude Code plugins.",
-  "plugins": [
-    { "name": "fluo-footprint", "source": "./", "description": "Energy, carbon and water footprint estimates for Claude Code, as sourced ranges." }
-  ]
-}
