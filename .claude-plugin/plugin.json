@@ -1,0 +1,45 @@
+{
+  "name": "fluo-footprint",
+  "version": "0.8.0",
+  "description": "Estimates the energy, carbon and water footprint of Claude Code sessions, always as sourced ranges.",
+  "author": {
+    "name": "Fluo Technologies"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "serving_concurrency": {
+      "type": "number",
+      "title": "Serving concurrency (assumption)",
+      "description": "Requests one server is assumed to serve at once. EcoLogits energy is divided by this. Leave empty for the default in data/factors.json (32, an unsourced assumption).",
+      "min": 1
+    },
+    "carbon_basis": {
+      "type": "string",
+      "title": "Carbon accounting basis",
+      "description": "location: EPA eGRID2023 US grid average with a subregion range (default). market: derived from provider disclosures; see data/factors.json for its caveats.",
+      "options": [
+        "location",
+        "market"
+      ],
+      "default": "location"
+    },
+    "suggest_above_wh": {
+      "type": "number",
+      "title": "Suggest a smaller model above (Wh)",
+      "description": "Off when empty. When a task's estimated high bound is above this many Wh and a smaller model would use less, ask once (never blocking) whether to keep suggesting.",
+      "min": 0
+    },
+    "distance_unit": {
+      "type": "string",
+      "title": "Distance unit (Everyday tab)",
+      "description": "miles or km for the car comparison. auto (default): miles where the system's region drives in miles (US, UK, Liberia, Myanmar), km elsewhere.",
+      "options": [
+        "auto",
+        "km",
+        "miles"
+      ],
+      "default": "auto"
+    }
+  }
+}

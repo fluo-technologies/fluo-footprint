@@ -1,0 +1,347 @@
+{
+  "_about": "Every number fluo-footprint uses outside methods/ecologits.js (whose MPL-2.0 coefficients carry their own provenance). Ranges are {low, central, high}. A value that cannot be verified from a fetched source is null and its method is marked unavailable.",
+  "factors": {
+    "serving_concurrency": {
+      "value": 32,
+      "unit": "concurrent requests per server",
+      "source": "Assumption (fluo-footprint), configurable as userConfig serving_concurrency",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Divides EcoLogits single-stream energy to approximate batched serving. Not measured and not from a published source: the value 32 was taken from green-pt/honey-for-devs (hooks/eco-config.json), which itself cites none. Low/high bands do not include this uncertainty. Applies to EcoLogits only."
+    }
+  },
+  "carbon": {
+    "location": {
+      "value": {
+        "low": 110.1,
+        "central": 349.7,
+        "high": 566.3
+      },
+      "unit": "gCO2e / kWh",
+      "source": "US EPA, eGRID2023 Summary Tables (Revision 2, released 2025-06-12), Table 1 'Subregion Output Emission Rates', CO2e total output emission rate",
+      "url": "https://www.epa.gov/system/files/documents/2025-06/summary_tables_rev2.xlsx",
+      "retrieved": "2026-12-05",
+      "note": "Central: U.S. 770.884 lb/MWh. Low: NYUP 242.776 lb/MWh (lowest contiguous-US subregion). High: SRMW 1,248.582 lb/MWh (highest). Converted at 0.45359237 g/kWh per lb/MWh. AR5 GWPs. Total output rates, which EPA recommends for Scope 2 (Technical Guide pp. 20-21). Excludes T&D losses (4.2% US grid gross loss) and upstream fuel emissions. US assumed because Anthropic does not disclose serving regions."
+    },
+    "market": {
+      "value": {
+        "low": 64.6,
+        "central": 64.6,
+        "high": 349.7
+      },
+      "unit": "gCO2e / kWh",
+      "source": "Derived by fluo-footprint from Google 2026 Environmental Report (FY2025): Scope 2 market-based 2,815,000 tCO2e (p. 90) / total electricity consumption 43,586,600 MWh (p. 93). High: eGRID2023 U.S. average (location-based fallback).",
+      "url": "https://sustainability.google/files/google-2026-environmental-report.pdf",
+      "retrieved": "2026-12-05",
+      "note": "No provider publishes a per-kWh market-based factor. Anthropic discloses nothing; Amazon's 2025 Sustainability Report gives market-based Scope 2 (3.74 MMT) but no electricity total, so no intensity can be derived. Google's figure is global (not US-only), includes purchased heat/steam/cooling, and is Google's, not Anthropic's. The high bound falls back to the location-based average, as Bistline et al. (2026) Table 2 does for undisclosed providers. US residual-mix factors (Green-e) exist only per subregion and CO2-only, so are not used."
+    }
+  },
+  "water": {
+    "wue_onsite": {
+      "value": {
+        "low": 0.12,
+        "central": 0.32,
+        "high": 1.15
+      },
+      "unit": "L / kWh of IT energy, consumption",
+      "source": "Central: LBNL, Shehabi et al., 2024 United States Data Center Energy Usage Report (Dec 2024), Figure 4.5 p. 47, hyperscale median WUE (site) 2023. Low: AWS 2025 Summary p. 8, global WUE 2025. High: Google, Measuring the Environmental Impact of Delivering AI at Google Scale (arXiv 2508.15734, Aug 2025), sec. 3.3, WUE Category 2 for 2023 and 2024.",
+      "url": "https://escholarship.org/content/qt32d6m0d1/qt32d6m0d1.pdf",
+      "urls": [
+        "https://escholarship.org/content/qt32d6m0d1/qt32d6m0d1.pdf",
+        "https://sustainability.aboutamazon.com/2025-aws-summary.pdf",
+        "https://arxiv.org/html/2508.15734"
+      ],
+      "retrieved": "2026-12-05",
+      "note": "Low/central/high are fluo-footprint picks across three sources, not one source's range. LBNL defines WUE (site) as consumption per kWh of IT energy. AWS 0.12 is withdrawal per kWh of IT load, so it bounds AWS consumption from above. Google 1.15 is consumption (ISO Category 2). LBNL AI-specialized median 0.61 (2023) sits inside this span."
+    },
+    "wue_offsite": {
+      "value": {
+        "low": 3.14,
+        "central": 4.52,
+        "high": 4.52
+      },
+      "unit": "L / kWh of electricity used, consumption",
+      "source": "Central and high: LBNL 2024 report p. 57, national average indirect water consumption of data-centre electricity in 2023 (method of Siddik et al. 2024). Low: WRI, Reig et al. 2020, Guidance for Calculating Water Use Embedded in Purchased Electricity, Appendix 2, United States, 0.83 gal/kWh consumption.",
+      "url": "https://escholarship.org/content/qt32d6m0d1/qt32d6m0d1.pdf",
+      "urls": [
+        "https://escholarship.org/content/qt32d6m0d1/qt32d6m0d1.pdf",
+        "https://files.wri.org/d8/s3fs-public/guidance-calculating-water-use-embedded-purchased-electricity.pdf"
+      ],
+      "retrieved": "2026-12-05",
+      "note": "Includes hydroelectric reservoir evaporation, which dominates and is contested; a thermoelectric-only factor would be much lower. LBNL gives 4.35 L/kWh for US electricity overall and 4.52 for data-centre-weighted use; no national figure above 4.52 is published, though LBNL Figure 5.10 shows many counties above 5 L/kWh, so the high bound is likely low."
+    },
+    "pue": {
+      "value": 1.14,
+      "unit": "ratio",
+      "source": "AWS 2025 Summary p. 6, global PUE 2025 (also North America 1.14)",
+      "url": "https://sustainability.aboutamazon.com/2025-aws-summary.pdf",
+      "retrieved": "2026-12-05",
+      "note": "Used only to turn a method's Wh into IT energy for water when the method does not state its own PUE (Couch). Other sourced values: Google fleet 1.09 (2025), LBNL hyperscale median 1.22 (2023)."
+    }
+  },
+  "methods": {
+    "ecologits": {
+      "_note": "Coefficients and model sizes are in methods/ecologits.js (MPL-2.0). These rules map Claude ids to EcoLogits 0.8.2 registry entries; a model matching none gets no estimate.",
+      "rules": [
+        {
+          "match": "opus",
+          "to": "claude-opus-4-1-20250805",
+          "note": "Newest Opus in EcoLogits 0.8.2."
+        },
+        {
+          "match": "sonnet",
+          "to": "claude-sonnet-4-20250514",
+          "note": "Newest Sonnet in EcoLogits 0.8.2."
+        },
+        {
+          "match": "haiku",
+          "to": "claude-3-5-haiku-20241022",
+          "note": "Newest Haiku in EcoLogits 0.8.2."
+        }
+      ]
+    },
+    "couch": {
+      "name": "Couch",
+      "version": "2026-01-20",
+      "status": "available",
+      "source": "Simon P. Couch, 'Electricity use of AI coding agents', blog post, 2026-01-20 (CC BY-SA 4.0)",
+      "url": "https://simonpcouch.com/blog/2026-01-20-cc-impact/",
+      "retrieved": "2026-12-05",
+      "note": "Back-solved from Epoch AI's GPT-4o per-query estimates, split by token type using Anthropic's price ratios (output 5x input, cache read 0.1x, cache write 1.25x). One factor set for all models. Central and high are his published factors (his 'maximum context' row, which he calls pessimistic). Low uses his 'medium context' row (~200 input, ~990 output); its cache values (20, 250) are fluo-footprint's arithmetic applying his own 0.1x and 1.25x ratios, not figures he states.",
+      "notes": [
+        "Counts input, output and both cache types.",
+        "Napkin math by its author's own description: GPT-4o-derived, split by price ratios, one factor set for all models.",
+        "Central and high = his published (pessimistic) factors; low = his medium-context row."
+      ],
+      "pue": null,
+      "unit": "Wh/MTok",
+      "models": {
+        "all models": {
+          "input": {
+            "low": 200,
+            "central": 390,
+            "high": 390
+          },
+          "output": {
+            "low": 990,
+            "central": 1950,
+            "high": 1950
+          },
+          "cacheRead": {
+            "low": 20,
+            "central": 39,
+            "high": 39
+          },
+          "cacheWrite": {
+            "low": 250,
+            "central": 490,
+            "high": 490
+          }
+        }
+      },
+      "rules": [
+        {
+          "match": "claude",
+          "to": "all models"
+        }
+      ]
+    },
+    "watershed": {
+      "name": "Bistline et al. (Watershed)",
+      "version": "2026-10 update",
+      "status": "available",
+      "source": "Bistline, Ulissi, Davis, Glidden, Joyce, Li, Mohsenin, Suh, 'Estimating GHG Emissions from AI Use: Framework for Corporate-Level Measurement', Watershed white paper, October 2026 update, Table 2 'Default factors for Activity Tier emissions calculations' (arXiv v1: 2608.06733)",
+      "url": "https://cdn.sanity.io/files/3ogo9b9g/production/2623a182a6099bf3ddb05cd17f4d23b653111a31.pdf",
+      "retrieved": "2026-12-05",
+      "note": "Electricity = (I x EI_in + O x EI_out) x PUE. Hyperscaler: EI_in 0.29, EI_out 0.87 Wh per 1,000 tokens (pre-PUE), PUE 1.10, derived from Google's median Gemini prompt (Elsworth et al. 2025) with an assumed 375/125 token split and 3:1 decode-to-prefill ratio. Unknown provider: 0.70 and 2.1 Wh per 1,000 tokens, PUE 1.56. Central and low use the hyperscaler defaults (Anthropic serves on AWS and Google Cloud); high uses the unknown-provider defaults. The paper gives no lower bound and no cached-token factor: its I is all input tokens, so cache reads and writes are counted at EI_in, which it notes overstates cached input (fn. 54). Factors are 'proposed defaults, presented for feedback'. No licence stated.",
+      "notes": [
+        "Counts input and output; cache reads and writes counted as input (no cached factor published, so this overstates).",
+        "Gemini-derived hyperscaler defaults, not Claude-specific. Proposed defaults, presented for feedback.",
+        "Central = hyperscaler, high = unknown provider; no lower bound published."
+      ],
+      "pue": {
+        "low": 1.1,
+        "central": 1.1,
+        "high": 1.56
+      },
+      "as": {
+        "cacheRead": "input",
+        "cacheWrite": "input"
+      },
+      "unit": "Wh/MTok",
+      "models": {
+        "all models": {
+          "input": {
+            "low": 290,
+            "central": 290,
+            "high": 700
+          },
+          "output": {
+            "low": 870,
+            "central": 870,
+            "high": 2100
+          }
+        }
+      },
+      "rules": [
+        {
+          "match": "claude",
+          "to": "all models"
+        }
+      ]
+    },
+    "cleer": {
+      "name": "CLEER",
+      "version": "CLEER-Text-0926",
+      "status": "unavailable",
+      "source": "Sustainable AI Group, CLEER (Closed-model Latent Energy Estimation Range), CLEER-Text-0926, 2026-09-29; data schema data/v1/schema.md",
+      "url": "https://github.com/sustainableaigroup/CLEER",
+      "retrieved": "2026-12-05",
+      "note": "CLEER publishes per-session energy for six described workloads per model (no token counts) and states 'Per-token energy intensities are not published'. It covers Claude models up to Opus 5 / Sonnet 5 / Haiku 4.5, not Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.x. Its data is CC BY-NC 4.0 (commercial use needs written permission). Token-based estimates cannot be made from the public data, so the method is unavailable.",
+      "notes": [
+        "Unavailable: CLEER publishes per-session figures for described workloads, not per-token factors, so it cannot be applied to token counts.",
+        "Its data licence is CC BY-NC 4.0."
+      ],
+      "pue": null,
+      "unit": "Wh/MTok",
+      "models": {},
+      "rules": []
+    }
+  },
+  "prediction": {
+    "_note": "Token prediction is a heuristic, not a footprint coefficient. These values set the untrained estimate and its band; each task type then learns a correction from actual usage (exponentially weighted mean and variance of ln(actual / base)). Energy, carbon and water are never learned: they are always computed from tokens by the active method.",
+    "steps": {
+      "value": {
+        "question": 2,
+        "single-file edit": 5,
+        "multi-file change": 12,
+        "refactor": 15,
+        "research/web": 8,
+        "other": 4
+      },
+      "unit": "model requests per task",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Not sourced. Rough guesses of how many model requests a task of each type takes."
+    },
+    "in_per_step": {
+      "value": 10,
+      "unit": "uncached input tokens per request",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Not sourced. Most Claude Code input is served from cache; your own logs show single-digit uncached input per request."
+    },
+    "out_per_step": {
+      "value": 400,
+      "unit": "output tokens per request",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Not sourced."
+    },
+    "growth_per_step": {
+      "value": 3000,
+      "unit": "tokens added to the context per request",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Not sourced. Tool results and replies appended each request; written to cache once, read back by later requests."
+    },
+    "ms_per_step": {
+      "value": 8000,
+      "unit": "milliseconds per request",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Not sourced. Used only by EcoLogits, to cap modelled latency."
+    },
+    "untrained_factor": {
+      "value": 3,
+      "unit": "ratio",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "The band before a task type has any learning: central ÷ 3 to central × 3, at the z below."
+    },
+    "alpha": {
+      "value": 0.3,
+      "unit": "weight",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Weight of the newest turn in the exponentially weighted mean and variance."
+    },
+    "z": {
+      "value": 1.645,
+      "unit": "standard deviations",
+      "source": "Assumption (fluo-footprint): a starting point, replaced per task type by learning from your own turns",
+      "url": null,
+      "retrieved": "2026-12-05",
+      "note": "Band half-width in standard deviations of ln(actual / base): about a 90% band if errors were log-normal."
+    }
+  },
+  "equivalents": {
+    "boil_water": {
+      "value": {
+        "low": 87.27,
+        "central": 87.27,
+        "high": 87.27
+      },
+      "unit": "Wh per litre (1 kg) of water heated from 25 °C to 100 °C",
+      "source": "NIST Chemistry WebBook, water (CAS 7732-18-5), liquid-phase heat capacity, Shomate equation from Chase (1998), NIST-JANAF Thermochemical Tables, 4th ed., valid 298-500 K",
+      "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=2",
+      "retrieved": "2026-12-06",
+      "note": "Enthalpy H(373.15 K) - H(298.15 K) from the Shomate coefficients = 5.660 kJ/mol; x 1000 / 18.01528 g/mol = 314.2 kJ/kg = 87.27 Wh (the same equation gives Cp = 4.184 J/g K at 25 °C). Heat into the water only: a kettle also loses heat, and tap water is often colder than 25 °C, so a real boil uses more and the true number of boils is lower. No measured kettle figure could be read from a public source (Energy Saving Trust and MDPI refused access; Which? measurements are members-only)."
+    },
+    "smartphone_charge": {
+      "value": {
+        "low": 19,
+        "central": 19,
+        "high": 19
+      },
+      "unit": "Wh per full smartphone charge",
+      "source": "US EPA, Greenhouse Gas Equivalencies Calculator, Calculations and References, 'Number of smartphones charged' (page last updated 2026-08-04)",
+      "url": "https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references",
+      "retrieved": "2026-12-06",
+      "note": "0.019 kWh per charge = [28.446 Wh - (22 h x 0.411 W)] / 1000: 24-hour energy of a common smartphone battery and its maintenance power (U.S. DOE, Dommu 2024), with a 2-hour charge (Ferreira et al. 2011). EPA gives one value, no range."
+    },
+    "car_mile": {
+      "value": {
+        "low": 393,
+        "central": 393,
+        "high": 393
+      },
+      "unit": "gCO2e per mile, average US gasoline car or light truck",
+      "source": "US EPA, Greenhouse Gas Equivalencies Calculator, Calculations and References, 'Miles driven by the average gasoline-powered passenger vehicle' (page last updated 2026-08-04)",
+      "url": "https://www.epa.gov/energy/greenhouse-gas-equivalencies-calculator-calculations-and-references",
+      "retrieved": "2026-12-06",
+      "note": "3.93 x 10^-4 t CO2e/mile = 8.89 x 10^-3 t CO2/gallon / 22.8 mpg (2022 weighted average of cars and light trucks, FHWA 2024) / 0.994 (CO2 share of CO2, CH4 and N2O, EPA 2024). US vehicle, matching the US grid assumed for carbon. Kilometres: / 1.609344 (exact). EPA gives one value, no range."
+    },
+    "bottle": {
+      "value": {
+        "low": 500,
+        "central": 500,
+        "high": 500
+      },
+      "unit": "mL per bottle",
+      "source": "Definition: a 500 mL bottle of water",
+      "url": null,
+      "retrieved": "2026-12-06",
+      "note": "A unit, not a measurement."
+    },
+    "shower": {
+      "value": {
+        "low": 126.18,
+        "central": 157.73,
+        "high": 157.73
+      },
+      "unit": "mL per second of shower",
+      "source": "US EPA WaterSense, Showerheads (page last updated 2026-03-03)",
+      "url": "https://www.epa.gov/watersense/showerheads",
+      "retrieved": "2026-12-06",
+      "note": "Central and high: 'standard showerheads use 2.5 gallons of water per minute (gpm)'. Low: WaterSense labelled showerheads 'use no more than 2.0 gpm'. x 3.785411784 L/gallon (exact) / 60 s. A lower flow means more seconds for the same water."
+    }
+  }
+}

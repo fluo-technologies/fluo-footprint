@@ -1,0 +1,34 @@
+fluo-footprint
+Copyright (c) 2026 Fluo Technologies Limited
+
+The plugin is licensed under the Fluo Footprint Licence (see LICENSE), except:
+
+methods/ecologits.js
+  Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).
+  A clean-room port of the LLM inference model, coefficients and Anthropic
+  model parameter estimates of EcoLogits 0.8.2
+  (https://github.com/genai-impact/ecologits, tag 0.8.2), Copyright the
+  EcoLogits contributors (GenAI Impact). Modified: energy only (no embodied,
+  ADPe or PE impacts); a central value at the midpoint of the parameter range
+  is added. This file is distributed in its Source Code Form, unminified, and
+  you may use, modify and share it under the MPL 2.0.
+
+data/factors.json
+  Not covered by the Fluo Footprint Licence. Factual values with attribution;
+  each entry names its source and URL. The Couch factors come from Simon P.
+  Couch, "Electricity use of AI coding agents" (2026), published under
+  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). The Watershed
+  factors come from Bistline et al. (2026), which states no licence. No CLEER
+  data (CC BY-NC 4.0) is included.
+
+.claude-plugin/icon.png, docs/logo/fluo-logo-black.svg, docs/logo/fluo-logo-white.svg
+  The Fluo Technologies name and logo are trademarks of Fluo Technologies
+  Limited, all rights reserved.
+
+docs/logo/b-corp-url-badge-black.svg, docs/logo/b-corp-url-badge-white.svg
+  The Certified B Corporation badge is a trademark of B Lab, shown here by Fluo
+  Technologies Limited as a certified B Corp under B Lab's brand guidelines.
+
+docs/logo/1ftp-black.svg, docs/logo/1ftp-white.svg
+  The 1% for the Planet logo is a trademark of 1% for the Planet, shown here by
+  Fluo Technologies Limited as a member.
