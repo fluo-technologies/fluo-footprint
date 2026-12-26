@@ -6,12 +6,22 @@ The plugin is licensed under the Fluo Footprint Licence (see LICENSE), except:
 methods/ecologits.js
   Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).
   A clean-room port of the LLM inference model, coefficients and Anthropic
-  model parameter estimates of EcoLogits 0.8.2
-  (https://github.com/genai-impact/ecologits, tag 0.8.2), Copyright the
+  model parameter and throughput estimates of EcoLogits 0.12.0
+  (https://github.com/genai-impact/ecologits, tag 0.12.0), Copyright the
   EcoLogits contributors (GenAI Impact). Modified: energy only (no embodied,
-  ADPe or PE impacts); a central value at the midpoint of the parameter range
-  is added. This file is distributed in its Source Code Form, unminified, and
+  ADPe, PE or water impacts); a central value at the midpoint of the parameter
+  and PUE ranges is added; a request with no output tokens is given no
+  energy. This file is distributed in its Source Code Form, unminified, and
   you may use, modify and share it under the MPL 2.0.
+
+methods/ecologits-0.8.2.js
+  Mozilla Public License 2.0 (https://mozilla.org/MPL/2.0/).
+  The previous clean-room port, of EcoLogits 0.8.2
+  (https://github.com/genai-impact/ecologits, tag 0.8.2), Copyright the
+  EcoLogits contributors (GenAI Impact), kept unchanged so figures can be
+  compared across versions. Modified: energy only (no embodied, ADPe or PE
+  impacts); a central value at the midpoint of the parameter range is added.
+  Distributed in its Source Code Form, unminified, under the MPL 2.0.
 
 data/factors.json
   Not covered by the Fluo Footprint Licence. Factual values with attribution;

@@ -1,6 +1,6 @@
 {
   "name": "fluo-footprint",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Estimates the energy, carbon and water footprint of Claude Code sessions, always as sourced ranges.",
   "author": {
     "name": "Fluo Technologies"
@@ -10,8 +10,8 @@
   "userConfig": {
     "serving_concurrency": {
       "type": "number",
-      "title": "Serving concurrency (assumption)",
-      "description": "Requests one server is assumed to serve at once. EcoLogits energy is divided by this. Leave empty for the default in data/factors.json (32, an unsourced assumption).",
+      "title": "Serving batch size (EcoLogits)",
+      "description": "Requests one server handles at once: EcoLogits' batch size B, which enters its GPU energy fit and splits server energy. Leave empty for EcoLogits' own default, 64.",
       "min": 1
     },
     "carbon_basis": {

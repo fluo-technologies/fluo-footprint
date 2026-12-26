@@ -1,15 +1,5 @@
 {
-  "_about": "Every number fluo-footprint uses outside methods/ecologits.js (whose MPL-2.0 coefficients carry their own provenance). Ranges are {low, central, high}. A value that cannot be verified from a fetched source is null and its method is marked unavailable.",
-  "factors": {
-    "serving_concurrency": {
-      "value": 32,
-      "unit": "concurrent requests per server",
-      "source": "Assumption (fluo-footprint), configurable as userConfig serving_concurrency",
-      "url": null,
-      "retrieved": "2026-12-05",
-      "note": "Divides EcoLogits single-stream energy to approximate batched serving. Not measured and not from a published source: the value 32 was taken from green-pt/honey-for-devs (hooks/eco-config.json), which itself cites none. Low/high bands do not include this uncertainty. Applies to EcoLogits only."
-    }
-  },
+  "_about": "Every number fluo-footprint uses outside methods/ecologits.js and methods/ecologits-0.8.2.js (whose MPL-2.0 coefficients carry their own provenance). Ranges are {low, central, high}. A value that cannot be verified from a fetched source is null and its method is marked unavailable.",
   "carbon": {
     "location": {
       "value": {
@@ -81,7 +71,40 @@
   },
   "methods": {
     "ecologits": {
-      "_note": "Coefficients and model sizes are in methods/ecologits.js (MPL-2.0). These rules map Claude ids to EcoLogits 0.8.2 registry entries; a model matching none gets no estimate.",
+      "_note": "Coefficients and model sizes are in methods/ecologits.js (MPL-2.0). EcoLogits 0.12.0 has entries for current Claude models, matched by exact id; these rules map any other Claude id to the newest EcoLogits 0.12.0 entry of its family. A model matching none gets no estimate.",
+      "rules": [
+        {
+          "match": "opus",
+          "to": "claude-opus-5-5",
+          "note": "Newest Opus in EcoLogits 0.12.0."
+        },
+        {
+          "match": "sonnet",
+          "to": "claude-sonnet-5-5",
+          "note": "Newest Sonnet in EcoLogits 0.12.0."
+        },
+        {
+          "match": "haiku",
+          "to": "claude-haiku-5-5",
+          "note": "Newest Haiku in EcoLogits 0.12.0."
+        },
+        {
+          "match": "fable",
+          "to": "claude-fable-5-2",
+          "note": "Newest Fable in EcoLogits 0.12.0."
+        }
+      ]
+    },
+    "ecologits-0.8.2": {
+      "_note": "The superseded EcoLogits 0.8.2 port (methods/ecologits-0.8.2.js, MPL-2.0), kept as its own method so figures can be compared with 0.12.0. Its rules and divisor are those the plugin used up to 0.8.1, so it reproduces those figures.",
+      "concurrency": {
+        "value": 32,
+        "unit": "concurrent requests per server",
+        "source": "Assumption (fluo-footprint, up to 0.8.1)",
+        "url": null,
+        "retrieved": "2026-12-05",
+        "note": "Divides EcoLogits 0.8.2 single-stream energy to approximate batched serving. Not measured and not from a published source: the value 32 was taken from green-pt/honey-for-devs (hooks/eco-config.json), which itself cites none. Low/high bands do not include this uncertainty. Applies to this method only; EcoLogits 0.12.0 models batching itself."
+      },
       "rules": [
         {
           "match": "opus",
@@ -196,10 +219,10 @@
       "status": "unavailable",
       "source": "Sustainable AI Group, CLEER (Closed-model Latent Energy Estimation Range), CLEER-Text-0926, 2026-09-29; data schema data/v1/schema.md",
       "url": "https://github.com/sustainableaigroup/CLEER",
-      "retrieved": "2026-12-05",
-      "note": "CLEER publishes per-session energy for six described workloads per model (no token counts) and states 'Per-token energy intensities are not published'. It covers Claude models up to Opus 5 / Sonnet 5 / Haiku 4.5, not Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.x. Its data is CC BY-NC 4.0 (commercial use needs written permission). Token-based estimates cannot be made from the public data, so the method is unavailable.",
+      "retrieved": "2026-12-10",
+      "note": "The public CLEER data (CLEER-Text-0926, still the latest public release on 2026-12-10) is per-session energy for six described workloads per model, with no token counts. Per-token factors ('CLEER Factors') exist only as a paid licence; the public sample package (app/factors-sample) is synthetic and says not to use its values. The public data covers Claude models up to Opus 5 / Sonnet 5 / Haiku 4.5, not Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.x, and is CC BY-NC 4.0. Token-based estimates cannot be made from public data, so the method is unavailable.",
       "notes": [
-        "Unavailable: CLEER publishes per-session figures for described workloads, not per-token factors, so it cannot be applied to token counts.",
+        "Unavailable: CLEER's public data is per-session figures for described workloads; its per-token factors are sold under licence, so they cannot be used here.",
         "Its data licence is CC BY-NC 4.0."
       ],
       "pue": null,

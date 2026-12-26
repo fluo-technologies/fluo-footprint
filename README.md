@@ -9,7 +9,7 @@ A Claude Code mod that estimates the energy, carbon and water footprint of your 
 
 Built by [Fluo Technologies](https://fluo.tech), a London B Corp. Free to use under the [Fluo Footprint Licence](LICENSE); see [NOTICE](NOTICE) for the parts under other licences.
 
-> **Status: 0.8.1.** Measures real token usage per model request, estimates energy, carbon and water with switchable methods, predicts each task's footprint when you submit it (learning from your own turns), reports and exports by month, and charts the history in the pane. Read [Methodology](#methodology) before quoting any figure.
+> **Status: 0.9.0.** Measures real token usage per model request, estimates energy, carbon and water with switchable methods, predicts each task's footprint when you submit it (learning from your own turns), reports and exports by month, and charts the history in the pane. Read [Methodology](#methodology) before quoting any figure.
 
 ## What it does
 
@@ -63,14 +63,14 @@ The pane opens by itself in terminals at least 144 columns wide; otherwise type 
 
 For the desktop app, VS Code and JetBrains IDEs, Claude chat (the explainer skill only), and to uninstall, see [Install on every platform](docs/platforms.md).
 
-Options (in `/config`, or `pluginConfigs` in settings): `carbon_basis` (`location` or `market`), `serving_concurrency` (EcoLogits divisor), `suggest_above_wh` (off when empty; see below) and `distance_unit` (`auto`, `km` or `miles`; see [Everyday terms](#everyday-terms)).
+Options (in `/config`, or `pluginConfigs` in settings): `carbon_basis` (`location` or `market`), `serving_concurrency` (EcoLogits batch size, default 64), `suggest_above_wh` (off when empty; see below) and `distance_unit` (`auto`, `km` or `miles`; see [Everyday terms](#everyday-terms)).
 
 ## Reports
 
 **`/footprint`** prints a summary and opens the pane:
 
 ```
-Footprint · EcoLogits 0.8.2 · location-based carbon
+Footprint · EcoLogits 0.12.0 · location-based carbon
 - Session: 9.2 Wh (3.7–14.7) · 3.2 gCO₂e (0.41–8.3) · 44.2 mL (12.1–80.7) · 175k tokens, 12 requests
 - Today: …
 - 2026-12: …
@@ -166,20 +166,22 @@ A figure is made in four steps:
 
 ### Energy methods
 
-Every method returns `{ wh: { low, central, high }, method, version, notes }` for one request's token counts. Models a method does not cover are matched to a family where it has one, and the pane shows the mapping (`estimated as …`). Models with no match get no estimate and are listed as excluded, never guessed. On one typical Claude Code request (Opus, 2k input, 500 output, 50k cache read, 1k cache write, 15 s), the methods give roughly 7–26, 2–4 and 17–60 Wh: they disagree by an order of magnitude, which is why the pane can show them side by side.
+Every method returns `{ wh: { low, central, high }, method, version, notes }` for one request's token counts. Models a method does not cover are matched to a family where it has one, and the pane shows the mapping (`estimated as …`). Models with no match get no estimate and are listed as excluded, never guessed. On one typical Claude Code request (Opus, 2k input, 500 output, 50k cache read, 1k cache write, 15 s), the methods give roughly 1.5–3.0 (EcoLogits, Opus 5.5), 2–4 (Couch) and 17–60 Wh (Watershed): they disagree by an order of magnitude, which is why the pane can show them side by side.
 
-**EcoLogits 0.8.2** (`ecologits`, default), ported clean-room in [`methods/ecologits.js`](methods/ecologits.js) (MPL-2.0). Every coefficient there carries its source URL.
-- Energy per request = PUE × (server energy + GPUs × GPU energy). GPU energy and latency per output token are linear fits on active parameters, from Hugging Face's LLM-Perf Leaderboard. Generation latency is capped at the measured request time, as EcoLogits' own tracers do.
-- **Counts output tokens only.** Input and cache tokens do not enter the model, so long-context work is under-represented.
-- **Range:** low uses the model's minimum parameter estimate and −1.96σ of both fits; high uses the maximum and +1.96σ (the EcoLogits 95% interval). The central value (midpoint parameters, mean fit) is ours: EcoLogits publishes only the interval.
-- **Model sizes are guesses.** Anthropic does not disclose parameter counts; EcoLogits flags its estimates `model-arch-not-released`. Current models are mapped to the newest EcoLogits entry of their family (Opus → Claude Opus 4.1, Sonnet → Claude Sonnet 4, Haiku → Claude 3.5 Haiku). Fable has no family match.
-- **Serving concurrency ÷32 is an assumption.** EcoLogits models one request alone on its GPUs; real serving batches many. The divisor is configurable, has no published source, and its uncertainty is not in the range.
+**EcoLogits 0.12.0** (`ecologits`, default), ported clean-room in [`methods/ecologits.js`](methods/ecologits.js) (MPL-2.0). Every coefficient there carries its source URL.
+- Energy per request = PUE × (server energy + GPUs × GPU energy). GPU energy per output token is a fit on active parameters and batch size (α·e^(β·B)·P + γ) from the ML.ENERGY Leaderboard (vLLM on NVIDIA H100). GPUs = the 16-bit model's memory ÷ 80 GB, rounded up to a power of two. Server energy (1.2 kW per 8-GPU server) is shared across a batch of B = 64 requests. Generation time is EcoLogits' per-model OpenRouter time to first token + output tokens ÷ throughput, capped at the measured request time, as EcoLogits' own tracers do.
+- **Counts output tokens only.** Input and cache tokens do not enter the model (EcoLogits 0.12.0 accepts them but says they "do not affect estimates yet"), so long-context work is under-represented. A request with no output is given no energy (ours: EcoLogits would still charge its time to first token).
+- **Range:** low uses the model's minimum parameter estimate and EcoLogits' lowest PUE for Anthropic (1.09, AWS and Google); high uses the maximum and 1.14. Since 0.10 EcoLogits adds no fit-error band. The central value (midpoint parameters and PUE) is ours: EcoLogits publishes only the interval.
+- **Model sizes are guesses.** Anthropic does not disclose parameter counts; EcoLogits flags its estimates `model-arch-not-released`. EcoLogits 0.12.0 has its own entries for Opus 4.5–5.5, Sonnet 4.5–5.5, Haiku 4.5 and 5.5, and Fable 5–5.2. Any other Claude model is mapped to the newest entry of its family (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2).
+- **Batch size 64 is EcoLogits' assumption.** It is a fixed value, not measured for Anthropic, and its uncertainty is not in the range. Change it with `serving_concurrency`.
+
+**EcoLogits 0.8.2** (`ecologits-0.8.2`), the previous default, kept unchanged in [`methods/ecologits-0.8.2.js`](methods/ecologits-0.8.2.js) (MPL-2.0) so you can see how far the figures moved. Select it with `/footprint method ecologits-0.8.2` or compare it on the Totals tab. It is the 0.8.2 model as this plugin ran it up to 0.8.1: linear fits on A100 benchmarks with a ±1.96σ band, 4-bit models, PUE 1.2, energy divided by an unsourced serving concurrency of 32 (set under `methods.ecologits-0.8.2.concurrency` in [`data/factors.json`](data/factors.json), not by `serving_concurrency`), and current models mapped to Opus 4.1, Sonnet 4 and Claude 3.5 Haiku, with no estimate for Fable. On the same tokens it gives about ten times the 0.12.0 figure. Because only token counts are stored, it applies to all your history too.
 
 **Couch (2026)** (`couch`). [Simon P. Couch, "Electricity use of AI coding agents"](https://simonpcouch.com/blog/2026-01-20-cc-impact/), 2026-01-20, CC BY-SA 4.0. Wh per million tokens: input 390, output 1950, cache write 490, cache read 39, one set for all models. Back-solved from Epoch AI's GPT-4o estimates and split by Anthropic's price ratios; its author calls it napkin math. Central and high are his published (deliberately pessimistic) factors; low is his own medium-context row (200 / 990), with cache values from his stated price ratios.
 
 **Bistline et al. (Watershed), October 2026 update** (`watershed`). ["Estimating GHG Emissions from AI Use"](https://cdn.sanity.io/files/3ogo9b9g/production/2623a182a6099bf3ddb05cd17f4d23b653111a31.pdf), Table 2, Activity Tier defaults (arXiv v1: [2608.06733](https://arxiv.org/abs/2608.06733), whose factors differ). Electricity = (input × 0.29 + output × 0.87) Wh per 1,000 tokens × PUE 1.10 for hyperscalers (central); 0.70 / 2.1 × 1.56 for an unknown provider (high). Gemini-derived, not Claude-specific, and published as proposed defaults. It has no cached-token factor, so cache reads and writes count as input, which overstates Claude Code's heavily cached requests.
 
-**CLEER** (`cleer`, unavailable). [Sustainable AI Group, CLEER-Text-0926](https://github.com/sustainableaigroup/CLEER) publishes per-session energy for described workloads, not per-token factors ("Per-token energy intensities are not published"), so it cannot be applied to token counts. Its data is CC BY-NC 4.0.
+**CLEER** (`cleer`, unavailable). [Sustainable AI Group, CLEER-Text-0926](https://github.com/sustainableaigroup/CLEER), still its latest public release, publishes per-session energy for described workloads, not per-token factors, so it cannot be applied to token counts. Per-token "CLEER Factors" are sold under licence; the public sample of them is synthetic. Its public data is CC BY-NC 4.0.
 
 ### Carbon
 
@@ -216,8 +218,8 @@ The starting numbers (requests per task type, tokens per request, the ×3 band, 
 These are ours, not from a source. Each is marked as an assumption in [`data/factors.json`](data/factors.json) or the code:
 
 - **US grid.** Anthropic does not disclose where it serves requests.
-- **Serving concurrency 32** (EcoLogits divisor). There is no published figure; its uncertainty is not in the range. Set it with `serving_concurrency`.
-- **EcoLogits central value:** midpoint parameters at the mean fit. EcoLogits publishes only the interval.
+- **EcoLogits central value:** midpoint parameters and PUE. EcoLogits publishes only the interval.
+- **EcoLogits with no output:** a request that generates nothing is given no energy, though EcoLogits would charge its time to first token.
 - **Model mapping:** current Claude models are estimated as the newest model of the same family that a method covers (shown as `estimated as …`). Models with no family match get no estimate.
 - **Couch low bound:** his medium-context row, with cache factors from his stated price ratios.
 - **Watershed:** cache tokens counted as input (it has no cache factor); its "unknown provider" defaults used as the high bound.
@@ -233,7 +235,8 @@ Every value, its unit, the exact table or page and the date retrieved are in [`d
 
 | Used for | Source |
 | --- | --- |
-| EcoLogits method and coefficients | [EcoLogits 0.8.2 methodology](https://github.com/genai-impact/ecologits/blob/0.8.2/docs/methodology/llm_inference.md), [`llm.py`](https://github.com/genai-impact/ecologits/blob/0.8.2/ecologits/impacts/llm.py), [`models.json`](https://github.com/genai-impact/ecologits/blob/0.8.2/ecologits/data/models.json) (MPL-2.0) |
+| EcoLogits method and coefficients | [EcoLogits 0.12.0 methodology](https://github.com/genai-impact/ecologits/blob/0.12.0/docs/methodology/llm_inference.md), [`llm.py`](https://github.com/genai-impact/ecologits/blob/0.12.0/ecologits/impacts/llm.py), [`models.json`](https://github.com/genai-impact/ecologits/blob/0.12.0/ecologits/data/models.json), Anthropic PUE in [`tracers/utils.py`](https://github.com/genai-impact/ecologits/blob/0.12.0/ecologits/tracers/utils.py) (MPL-2.0) |
+| EcoLogits 0.8.2 (previous version) | [EcoLogits 0.8.2 methodology](https://github.com/genai-impact/ecologits/blob/0.8.2/docs/methodology/llm_inference.md), [`llm.py`](https://github.com/genai-impact/ecologits/blob/0.8.2/ecologits/impacts/llm.py), [`models.json`](https://github.com/genai-impact/ecologits/blob/0.8.2/ecologits/data/models.json) (MPL-2.0) |
 | Couch method | [Simon P. Couch, "Electricity use of AI coding agents", 2026-01-20](https://simonpcouch.com/blog/2026-01-20-cc-impact/) (CC BY-SA 4.0) |
 | Watershed method | [Bistline et al., "Estimating GHG Emissions from AI Use", October 2026 update, Table 2](https://cdn.sanity.io/files/3ogo9b9g/production/2623a182a6099bf3ddb05cd17f4d23b653111a31.pdf) |
 | CLEER (why unavailable) | [Sustainable AI Group, CLEER-Text-0926](https://github.com/sustainableaigroup/CLEER) |
@@ -248,7 +251,7 @@ Every value, its unit, the exact table or page and the date retrieved are in [`d
 ### Known limitations
 
 - Requests the mod cannot see are not counted: conversation compaction, summaries, auto-mode classifier calls, and other mods' model calls.
-- Hardware is each method's assumption (EcoLogits: NVIDIA A100 80GB, 8-GPU servers). The hardware Anthropic actually serves on is not modelled.
+- Hardware is each method's assumption (EcoLogits: NVIDIA H100 80GB, 8-GPU AWS p5.48xlarge-like servers). The hardware Anthropic actually serves on is not modelled.
 - No method is Claude-specific data: EcoLogits guesses model sizes, Couch and Watershed derive from GPT-4o and Gemini.
 - These are modelled estimates, not measurements.
 - The estimate appears once a prompt is submitted, not while typing: Claude Code raises no event for the text being typed.
@@ -263,4 +266,4 @@ Every value, its unit, the exact table or page and the date retrieved are in [`d
 - **A factor:** edit its `value` in [`data/factors.json`](data/factors.json) and update `source`, `url`, `retrieved` and `note` with what you actually read. Set `value` to `null` when no source supports it: the mod then shows `n/a`, never a guess.
 - **Another grid:** replace `carbon.location` with your region's low, central and high g/kWh (for example a provider's disclosed serving region), and say so in `note`.
 - **A per-token method:** add an entry under `methods` shaped like `couch`: `name`, `version`, `status`, `notes`, `pue`, `unit: "Wh/MTok"`, `models` (input, output, cacheRead and cacheWrite ranges per model) and `rules` (`{ "match": "opus", "to": "<model key>" }`). It appears in `/footprint method` and in the comparison without code changes.
-- **EcoLogits data:** model sizes and coefficients are in [`methods/ecologits.js`](methods/ecologits.js), under MPL-2.0: changes to that file stay MPL-2.0.
+- **EcoLogits data:** model sizes and coefficients are in [`methods/ecologits.js`](methods/ecologits.js) (0.12.0) and [`methods/ecologits-0.8.2.js`](methods/ecologits-0.8.2.js) (0.8.2), under MPL-2.0: changes to those files stay MPL-2.0. A CSV export hashes the file of the method it used.

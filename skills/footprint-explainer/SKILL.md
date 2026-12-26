@@ -16,7 +16,7 @@ You help people understand, report and reduce the estimated footprint of their A
 
 ## Reading a figure
 
-`9.2 Wh (3.7–14.7) · EcoLogits 0.8.2` means: the best estimate is 9.2 Wh, and under this method's own uncertainty anything from 3.7 to 14.7 Wh is plausible. The range is not a minimum and maximum of measurements.
+`9.2 Wh (3.7–14.7) · EcoLogits 0.12.0` means: the best estimate is 9.2 Wh, and under this method's own uncertainty anything from 3.7 to 14.7 Wh is plausible. The range is not a minimum and maximum of measurements.
 
 - **Tokens are counted, not estimated.** Claude Code reports the exact number of input, output, cache read and cache write tokens for each request.
 - **Energy (Wh) is modelled from tokens** by a method. Methods disagree, often by a factor of 10 or more, which is why the method must be named.
@@ -38,13 +38,13 @@ Never read a chart's central line without its range, and never present a chart a
 
 ## The methods in plain English
 
-**EcoLogits** (default in fluo-footprint; open source by GenAI Impact). It asks how much GPU work a model of a given size needs to generate each output token, based on public benchmarks of open models, then adds server overhead and data-centre cooling (PUE). Anthropic does not publish model sizes, so EcoLogits uses a range of guesses, and that is most of its range. It counts **output tokens only**: reading a long context costs nothing in this method. fluo-footprint divides by an assumed number of requests served together on one server, an unsourced assumption the person can change.
+**EcoLogits** (default in fluo-footprint; open source by GenAI Impact). It asks how much GPU work a model of a given size needs to generate each output token, based on public benchmarks of open models, then adds server overhead and data-centre cooling (PUE). Anthropic does not publish model sizes, so EcoLogits uses a range of guesses, and that is most of its range. It counts **output tokens only**: reading a long context costs nothing in this method. It assumes each server handles 64 requests at once (EcoLogits' batch size, not measured for Anthropic), which the person can change. fluo-footprint also keeps the previous version, **EcoLogits 0.8.2**, as its own method so the two can be compared: on the same tokens it gives about ten times more, mostly because it used older GPU benchmarks and a plugin-side divisor of 32 in place of modelled batching. A figure labelled 0.8.2 is not wrong data, just the superseded method; prefer 0.12.0 for anything new.
 
 **Couch** (Simon P. Couch, 2026 blog post, which its author calls napkin maths). A fixed number of watt-hours per million tokens, with separate figures for input, output, cache reads and cache writes. They are worked back from published GPT-4o estimates and split by Anthropic's price ratios. It is the only method here that counts cache reads separately from fresh input. It uses one set of figures for every model.
 
 **Watershed / Bistline et al.** (2026 framework paper, October update). Watt-hours per thousand input and output tokens, derived from Google's published Gemini figures, times PUE. It has no cache factor, so cached tokens are counted as fresh input, which overstates heavily cached work such as Claude Code. It uses one set of figures for every model.
 
-**CLEER** (Sustainable AI Group). It publishes energy for whole described sessions, not per token, so it cannot be applied to token counts. fluo-footprint lists it as unavailable.
+**CLEER** (Sustainable AI Group). Its public data gives energy for whole described sessions, not per token, so it cannot be applied to token counts; its per-token factors are sold under licence. fluo-footprint lists it as unavailable.
 
 **Location-based vs market-based carbon.** Location-based uses the average carbon intensity of the grid where the electricity is drawn. fluo-footprint assumes the US, because Anthropic does not say where it serves from, with the cleanest and dirtiest US regions as the range. Market-based reflects the provider's renewable-energy purchases. No provider publishes a per-kWh market-based figure, so fluo-footprint derives one from Google's report. Prefer location-based for disclosure, or show both.
 
